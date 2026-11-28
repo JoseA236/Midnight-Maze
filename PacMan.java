@@ -1,5 +1,8 @@
+import java.util.Scanner;
+
 class PacMan {
     public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
         int[][] labyrinth = {
                 { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
                 { 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1 },
@@ -15,7 +18,12 @@ class PacMan {
         };
 
         int[] pacManPosition = { 1, 1 };
-        printMap(labyrinth, pacManPosition);
+        boolean[] isPlaying = {true};
+        do {
+            printMap(labyrinth, pacManPosition);
+            pacManMovement(pacManPosition, labyrinth, isPlaying, scanner);
+            clearScreen();
+        } while (isPlaying[0] == true);
 
     }
 
@@ -41,4 +49,49 @@ class PacMan {
     static boolean isValidPrintingSpace(int[] pacManPosition, int row, int column) {
         return pacManPosition[0] == row && pacManPosition[1] == column;
     }
+
+    static void pacManMovement(int[] pacManPosition, int[][] labyrinth, boolean[] isPlaying, Scanner scanner) {
+        int previousRowPosition = pacManPosition[0];
+        int previousColumnPosition = pacManPosition[1];
+        int movement = userMovementInput(scanner);
+
+        if (movement == 0) {
+            pacManPosition[0]--;
+        } else if (movement == 1) {
+            pacManPosition[1]--;
+        } else if (movement == 2) {
+            pacManPosition[0]++;
+        } else if (movement == 3) {
+            pacManPosition[1]++;
+        } else if (movement == 4) {
+            isPlaying[0] = false;
+        }
+    }
+
+    static int userMovementInput(Scanner scanner) {
+
+        System.out.println("WASD for movement. Q for exit");
+        String userInput = scanner.nextLine();
+        int pacManMovement = 10;
+
+        if (userInput.equalsIgnoreCase("W")) {
+            pacManMovement = 0;
+        } else if (userInput.equalsIgnoreCase("A")) {
+            pacManMovement = 1;
+        } else if (userInput.equalsIgnoreCase("S")) {
+            pacManMovement = 2;
+        } else if (userInput.equalsIgnoreCase("D")) {
+            pacManMovement = 3;
+        } else if (userInput.equalsIgnoreCase("Q")) {
+            pacManMovement = 4;
+        }
+
+        return pacManMovement;
+    }
+
+    public static void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+    }
+
 }
