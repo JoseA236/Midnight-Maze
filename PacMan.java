@@ -1,6 +1,6 @@
 class PacMan {
     public static void main(String[] args) {
-        int[][] labrynth = {
+        int[][] labyrinth = {
                 { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
                 { 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1 },
                 { 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1 },
@@ -14,17 +14,21 @@ class PacMan {
                 { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
         };
 
+        printMap(labyrinth);
+
+        
+    }
+
+    static void printMap(int[][] labyrinth) {
         final String[] SPRITES = {"   ", " # ", " . "};
         int spriteToPrint;
 
-        for (int FILA=0 ; FILA < labrynth.length ; FILA++) {
-            for (int COLUMNA=0 ; COLUMNA < labrynth.length ; COLUMNA++) {
-                spriteToPrint = labrynth[FILA][COLUMNA];
+        for (int row=0 ; row < labyrinth.length ; row++) {
+            for (int column=0 ; column < labyrinth[row].length ; column++) {
+                spriteToPrint = labyrinth[row][column];
                 System.out.print(SPRITES[spriteToPrint]);
             }
             System.out.println();
         }
-
-        
     }
 }
