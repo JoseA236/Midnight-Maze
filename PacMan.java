@@ -43,9 +43,9 @@ class PacMan {
         for (int row = 0; row < labyrinth.length; row++) {
             for (int column = 0; column < labyrinth[row].length; column++) {
                 spriteToPrint = labyrinth[row][column];
-                if (isGhostPosition(ghostPosition, row, column)) {
+                if (isCharacterPosition(ghostPosition, row, column)) {
                     System.out.print(GHOST);
-                } else if (isPacManPosition(pacManPosition, row, column)) {
+                } else if (isCharacterPosition(pacManPosition, row, column)) {
                     System.out.print(PACMAN);
                 } else {
                     System.out.print(SPRITES[spriteToPrint]);
@@ -58,13 +58,10 @@ class PacMan {
     static final int ROW = 0;
     static final int COLUMN = 1;
 
-    static boolean isPacManPosition(int[] pacManPosition, int row, int column) {
+    static boolean isCharacterPosition(int[] pacManPosition, int row, int column) {
         return pacManPosition[ROW] == row && pacManPosition[COLUMN] == column;
     }
 
-    static boolean isGhostPosition(int[] ghostPosition, int row, int column) {
-        return ghostPosition[ROW] == row && ghostPosition[COLUMN] == column;
-    }
 
     static boolean collisionPacManAndGhost(int[] ghostPosition, int[] pacManPosition) {
         return ghostPosition[ROW] == pacManPosition[ROW] && ghostPosition[COLUMN] == pacManPosition[COLUMN];
