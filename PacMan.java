@@ -176,13 +176,13 @@ class PacMan {
             return 0;
         }
         if (hasPacManCollided(pacManPosition, ghostPosition)) {
-            collisionLogic(pacManPosition, ghostPosition, remainingLives, isPlaying);
+            handleCollision(pacManPosition, ghostPosition, remainingLives, isPlaying);
             return 0;
         }
         int points = eatPoint(pacManPosition, labyrinth);
         ghostMovement(ghostPosition, labyrinth);
         if (hasPacManCollided(pacManPosition, ghostPosition)) {
-            collisionLogic(pacManPosition, ghostPosition, remainingLives, isPlaying);
+            handleCollision(pacManPosition, ghostPosition, remainingLives, isPlaying);
         }
         return points;
 
@@ -191,14 +191,14 @@ class PacMan {
     static void displayGameResult(int[][] labyrinth, int[] pacManPosition, int[] ghostPosition, int points,
             int[] remainingLives) {
         displayGameState(labyrinth, pacManPosition, ghostPosition, points, remainingLives);
-        if (hasPacManCollided(pacManPosition, ghostPosition)) {
+        if (hasPlayerDied(remainingLives)) {
             System.out.println("GAME OVER");
         } else {
             System.out.println("GAME EXITED");
         }
     }
 
-    static void collisionLogic(int[] pacManPosition, int[] ghostPosition, int[] remainingLives, boolean[] isPlaying) {
+    static void handleCollision(int[] pacManPosition, int[] ghostPosition, int[] remainingLives, boolean[] isPlaying) {
         remainingLives[0]--;
         if (!hasPlayerDied(remainingLives)) {
             resetCharacterPosition(pacManPosition, PACMAN_INITIAL_ROW, PACMAN_INITIAL_COLUMN);
@@ -208,15 +208,12 @@ class PacMan {
         }
     }
     static boolean hasPlayerDied(int[] remainingLives) {
-        if (remainingLives[0] == 0) {
-            return true;
-        }
-        return false;
+        return remainingLives[0] == 0;
     }
 
     static void resetCharacterPosition(int[] characterPosition, int initialRow, int initialColumn) {
-        characterPosition[0] = initialRow;
-        characterPosition[1] = initialColumn;
+        characterPosition[ROW] = initialRow;
+        characterPosition[COLUMN] = initialColumn;
     }
 
 
