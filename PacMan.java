@@ -1,7 +1,14 @@
 import java.util.Scanner;
 
 class PacMan {
-
+    
+    static final String UP = "Up";
+    static final String LEFT = "Left";
+    static final String DOWN = "Down";
+    static final String RIGHT = "Right";
+    static final String EXIT = "Exit";
+    static final String NO_MOVEMENT = "Nothing";
+    
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         int[][] labyrinth = {
@@ -29,12 +36,12 @@ class PacMan {
             points = points + pacManMovement(pacManPosition, labyrinth, isPlaying, scanner);
         } while (isPlaying[0]);
 
-        System.out.println(points);
+        System.out.println("FINAL SCORE: " + points);
         scanner.close();
 
     }
 
-    static void printMap(int[][] labyrinth, int[] pacManPosition, int[] ghostPosition) {
+    static void printMap(int[][] labyrinth, int[] characterPosition, int[] ghostPosition) {
         final String[] SPRITES = { "   ", " # ", " . " };
         final String PACMAN = " C ";
         final String GHOST = " G ";
@@ -45,7 +52,7 @@ class PacMan {
                 spriteToPrint = labyrinth[row][column];
                 if (isCharacterPosition(ghostPosition, row, column)) {
                     System.out.print(GHOST);
-                } else if (isCharacterPosition(pacManPosition, row, column)) {
+                } else if (isCharacterPosition(characterPosition, row, column)) {
                     System.out.print(PACMAN);
                 } else {
                     System.out.print(SPRITES[spriteToPrint]);
@@ -58,48 +65,16 @@ class PacMan {
     static final int ROW = 0;
     static final int COLUMN = 1;
 
-    static boolean isCharacterPosition(int[] pacManPosition, int row, int column) {
-        return pacManPosition[ROW] == row && pacManPosition[COLUMN] == column;
+    static boolean isCharacterPosition(int[] characterPosition, int row, int column) {
+        return characterPosition[ROW] == row && characterPosition[COLUMN] == column;
     }
 
 
-    static boolean collisionPacManAndGhost(int[] ghostPosition, int[] pacManPosition) {
-        return ghostPosition[ROW] == pacManPosition[ROW] && ghostPosition[COLUMN] == pacManPosition[COLUMN];
+    static boolean collisionPacManAndGhost(int[] ghostPosition, int[] characterPosition) {
+        return ghostPosition[ROW] == characterPosition[ROW] && ghostPosition[COLUMN] == characterPosition[COLUMN];
     }
 
-    static final String UP = "Up";
-    static final String LEFT = "Left";
-    static final String DOWN = "Down";
-    static final String RIGHT = "Right";
-    static final String EXIT = "Exit";
-    static final String NO_MOVEMENT = "Nothing";
 
-    static int pacManMovement(int[] pacManPosition, int[][] labyrinth, boolean[] isPlaying, Scanner scanner) {
-        int previousRowPosition = pacManPosition[ROW];
-        int previousColumnPosition = pacManPosition[COLUMN];
-        String movement = userMovementInput(scanner);
-
-        if (movement.equals(UP)) {
-            pacManPosition[ROW]--;
-        } else if (movement.equals(LEFT)) {
-            pacManPosition[COLUMN]--;
-        } else if (movement.equals(DOWN)) {
-            pacManPosition[ROW]++;
-        } else if (movement.equals(RIGHT)) {
-            pacManPosition[COLUMN]++;
-        } else if (movement.equals(EXIT)) {
-            isPlaying[0] = false;
-        }
-
-        if (labyrinth[pacManPosition[ROW]][pacManPosition[COLUMN]] == 1) {
-            pacManPosition[ROW] = previousRowPosition;
-            pacManPosition[COLUMN] = previousColumnPosition;
-        } else if (pacManPosition[ROW] != previousRowPosition || pacManPosition[COLUMN] != previousColumnPosition) {
-            return eatPoint(pacManPosition, labyrinth);
-        }
-
-        return 0;
-    }
 
     static String userMovementInput(Scanner scanner) {
 
@@ -120,6 +95,46 @@ class PacMan {
         }
 
         return pacManMovement;
+    }
+
+    static int pacManMovement(int[] characterPosition, int[][] labyrinth, boolean[] isPlaying, Scanner scanner) {
+        String movement = userMovementInput(scanner);
+        if (moveCharacter(characterPosition, labyrinth, movement)) {
+            return eatPoint(characterPosition, labyrinth);
+        } else if (movement.equals(EXIT)) {
+            isPlaying[0] = false;
+        }
+
+
+        return 0;
+    }
+
+
+    static boolean moveCharacter(int[] characterPosition, int[][] labyrinth, String movement) {
+        int previousRowPosition = characterPosition[ROW];
+        int previousColumnPosition = characterPosition[COLUMN];
+
+        if (movement.equals(UP)) {
+            characterPosition[ROW]--;
+        } else if (movement.equals(LEFT)) {
+            characterPosition[COLUMN]--;
+        } else if (movement.equals(DOWN)) {
+            characterPosition[ROW]++;
+        } else if (movement.equals(RIGHT)) {
+            characterPosition[COLUMN]++;
+        }
+
+        if (labyrinth[characterPosition[ROW]][characterPosition[COLUMN]] == 1) {
+            characterPosition[ROW] = previousRowPosition;
+            characterPosition[COLUMN] = previousColumnPosition;
+        } else if (characterPosition[ROW] != previousRowPosition || characterPosition[COLUMN] != previousColumnPosition) {
+            return true;
+        }
+
+        return false;
+    }
+
+    static void ghostMovement(int[] ghostPosition, int[][] labyrinth) {
     }
 
     static void clearScreen() {
