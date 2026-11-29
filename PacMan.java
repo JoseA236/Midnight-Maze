@@ -207,6 +207,7 @@ class PacMan {
             isPlaying[0] = false;
         }
     }
+
     static boolean hasPlayerDied(int[] remainingLives) {
         return remainingLives[0] == 0;
     }
@@ -215,8 +216,5 @@ class PacMan {
         characterPosition[ROW] = initialRow;
         characterPosition[COLUMN] = initialColumn;
     }
-
-
-
 
 }
