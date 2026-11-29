@@ -18,11 +18,11 @@ class PacMan {
         };
 
         int[] pacManPosition = { 1, 1 };
-        boolean[] isPlaying = {true};
+        boolean[] isPlaying = { true };
         do {
+            clearScreen();
             printMap(labyrinth, pacManPosition);
             pacManMovement(pacManPosition, labyrinth, isPlaying, scanner);
-            clearScreen();
         } while (isPlaying[0] == true);
 
     }
@@ -66,6 +66,13 @@ class PacMan {
         } else if (movement == 4) {
             isPlaying[0] = false;
         }
+
+        if (labyrinth[pacManPosition[0]][pacManPosition[1]] == 1){
+            pacManPosition[0] = previousRowPosition;
+            pacManPosition[1] = previousColumnPosition;
+        }
+
+        eatPoint(pacManPosition, labyrinth);
     }
 
     static int userMovementInput(Scanner scanner) {
@@ -89,9 +96,15 @@ class PacMan {
         return pacManMovement;
     }
 
-    public static void clearScreen() {
-        System.out.print("\033[H\033[2J");
+    static void clearScreen() {
+        System.out.print("\033[H\033[2J\033[3J");
         System.out.flush();
+    }
+
+    static void eatPoint(int[] pacManPosition, int[][] labyrinth) {
+        if (labyrinth[pacManPosition[0]][pacManPosition[1]] == 2) {
+            labyrinth[pacManPosition[0]][pacManPosition[1]] = 0;
+        }
     }
 
 }
