@@ -31,12 +31,17 @@ class PacMan {
         int[] pacManPosition = { 1, 1 };
         int[] ghostPosition = { 5, 7 };
         boolean[] isPlaying = { true };
+
         int points = 0;
         do {
             clearScreen();
             System.out.println("SCORE: " + points);
             printMap(labyrinth, pacManPosition, ghostPosition);
-            points = points + pacManMovement(pacManPosition, labyrinth, isPlaying, scanner, ghostPosition);
+            boolean didPacManMove = pacManMovement(pacManPosition, labyrinth, isPlaying, scanner);
+            if (didPacManMove == true) {
+                ghostMovement(ghostPosition, labyrinth);
+                points = points + eatPoint(pacManPosition, labyrinth);
+            }
 
         } while (isPlaying[0]);
 
@@ -95,16 +100,14 @@ class PacMan {
         return pacManMovement;
     }
 
-    static int pacManMovement(int[] characterPosition, int[][] labyrinth, boolean[] isPlaying, Scanner scanner,
-            int[] ghostPosition) {
+    static boolean pacManMovement(int[] characterPosition, int[][] labyrinth, boolean[] isPlaying, Scanner scanner) {
         String movement = userMovementInput(scanner);
         if (moveCharacter(characterPosition, labyrinth, movement)) {
-            ghostMovement(ghostPosition, labyrinth);
-            return eatPoint(characterPosition, labyrinth);
+            return true;
         } else if (movement.equals(EXIT)) {
             isPlaying[0] = false;
         }
-        return 0;
+        return false;
     }
 
     static boolean moveCharacter(int[] characterPosition, int[][] labyrinth, String movement) {
@@ -151,12 +154,10 @@ class PacMan {
         int points;
         if (labyrinth[pacManPosition[ROW]][pacManPosition[COLUMN]] == 2) {
             labyrinth[pacManPosition[ROW]][pacManPosition[COLUMN]] = 0;
-            points = COIN_VALUE;
-        } else {
-            points = 0;
+            return COIN_VALUE;
         }
 
-        return points;
+        return 0;
     }
 
 }
