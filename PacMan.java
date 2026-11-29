@@ -20,12 +20,15 @@ class PacMan {
 
         int[] pacManPosition = { 1, 1 };
         boolean[] isPlaying = { true };
+        int points = 0;
         do {
             clearScreen();
+            System.out.println(points);
             printMap(labyrinth, pacManPosition);
-            pacManMovement(pacManPosition, labyrinth, isPlaying, scanner);
+            points = points + pacManMovement(pacManPosition, labyrinth, isPlaying, scanner);
         } while (isPlaying[0]);
 
+        System.out.println(points);
         scanner.close();
 
     }
@@ -59,7 +62,7 @@ class PacMan {
     static final String EXIT = "Exit";
     static final String NO_MOVEMENT = "Nothing";
 
-    static void pacManMovement(int[] pacManPosition, int[][] labyrinth, boolean[] isPlaying, Scanner scanner) {
+    static int pacManMovement(int[] pacManPosition, int[][] labyrinth, boolean[] isPlaying, Scanner scanner) {
         int previousRowPosition = pacManPosition[0];
         int previousColumnPosition = pacManPosition[1];
         String movement = userMovementInput(scanner);
@@ -80,9 +83,10 @@ class PacMan {
             pacManPosition[0] = previousRowPosition;
             pacManPosition[1] = previousColumnPosition;
         } else if (pacManPosition[0] != previousRowPosition || pacManPosition[1] != previousColumnPosition) {
-            eatPoint(pacManPosition, labyrinth);
+            return eatPoint(pacManPosition, labyrinth);
         }
-
+        
+        return 0;
     }
 
     static String userMovementInput(Scanner scanner) {
@@ -111,10 +115,18 @@ class PacMan {
         System.out.flush();
     }
 
-    static void eatPoint(int[] pacManPosition, int[][] labyrinth) {
+    static int eatPoint(int[] pacManPosition, int[][] labyrinth) {
+        final int COIN_VALUE = 10;
+        int points;
         if (labyrinth[pacManPosition[0]][pacManPosition[1]] == 2) {
             labyrinth[pacManPosition[0]][pacManPosition[1]] = 0;
+            points = COIN_VALUE;
+        } else {
+            points = 0;
         }
+
+        return points;
     }
+
 
 }
