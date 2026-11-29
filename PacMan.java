@@ -38,23 +38,26 @@ class PacMan {
             points += playTurn(labyrinth, pacManPosition, ghostPosition, isPlaying, scanner);
         } while (isPlaying[0]);
 
-        System.out.println("FINAL SCORE: " + points);
+        displayGameResult(labyrinth, pacManPosition, ghostPosition, points);
         scanner.close();
 
     }
 
-    static void printMap(int[][] labyrinth, int[] characterPosition, int[] ghostPosition) {
+    static void printMap(int[][] labyrinth, int[] pacManPosition, int[] ghostPosition) {
         final String[] SPRITES = { "   ", " # ", " . " };
         final String PACMAN = " C ";
         final String GHOST = " G ";
+        final String COLLISION = " X ";
         int spriteToPrint;
 
         for (int row = 0; row < labyrinth.length; row++) {
             for (int column = 0; column < labyrinth[row].length; column++) {
                 spriteToPrint = labyrinth[row][column];
-                if (isCharacterPosition(ghostPosition, row, column)) {
+                if (isCharacterPosition(pacManPosition, row, column) && isCharacterPosition(ghostPosition, row, column)) {
+                    System.out.print(COLLISION);
+                } else if (isCharacterPosition(ghostPosition, row, column)) {
                     System.out.print(GHOST);
-                } else if (isCharacterPosition(characterPosition, row, column)) {
+                } else if (isCharacterPosition(pacManPosition, row, column)) {
                     System.out.print(PACMAN);
                 } else {
                     System.out.print(SPRITES[spriteToPrint]);
@@ -68,14 +71,8 @@ class PacMan {
         return characterPosition[ROW] == row && characterPosition[COLUMN] == column;
     }
 
-    static boolean collisionPacManAndGhost(int[] pacManPosition, int[] ghostPosition, boolean[] isPlaying) {
-
-        if (ghostPosition[ROW] == pacManPosition[ROW] && ghostPosition[COLUMN] == pacManPosition[COLUMN]) {
-            isPlaying[0] = false;
-            System.out.println("GAME OVER");
-            return true;
-        }
-        return false;
+    static boolean hasPacManCollided(int[] pacManPosition, int[] ghostPosition) {
+        return ghostPosition[ROW] == pacManPosition[ROW] && ghostPosition[COLUMN] == pacManPosition[COLUMN];
     }
 
     static String userMovementInput(Scanner scanner) {
@@ -170,14 +167,25 @@ class PacMan {
         if (!didPacManMove) {
             return 0;
         }
-        collisionPacManAndGhost(pacManPosition, ghostPosition, isPlaying);
-        if (!isPlaying[0]) {
+        if (hasPacManCollided(pacManPosition, ghostPosition)) {
+            isPlaying[0] = false;
             return 0;
         }
         int points = eatPoint(pacManPosition, labyrinth);
         ghostMovement(ghostPosition, labyrinth);
-        collisionPacManAndGhost(pacManPosition, ghostPosition, isPlaying);
+        if (hasPacManCollided(pacManPosition, ghostPosition)) {
+            isPlaying[0] = false;
+        }
         return points;
 
+    }
+
+    static void displayGameResult(int[][] labyrinth, int[] pacManPosition, int[] ghostPosition, int points) {
+        displayGameState(labyrinth, pacManPosition, ghostPosition, points);
+        if (hasPacManCollided(pacManPosition, ghostPosition)) {
+            System.out.println("GAME OVER");
+        } else {
+            System.out.println("GAME EXITED");
+        }
     }
 }
