@@ -11,6 +11,11 @@ class PacMan {
     static final String[] DIRECTIONS = { UP, DOWN, LEFT, RIGHT };
     static final int ROW = 0;
     static final int COLUMN = 1;
+    static final int INITIAL_LIVES = 3;
+    static final int PACMAN_INITIAL_ROW = 1;
+    static final int PACMAN_INITIAL_COLUMN = 1;
+    static final int GHOST_INITIAL_ROW = 5;
+    static final int GHOST_INITIAL_COLUMN = 7;
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -28,17 +33,18 @@ class PacMan {
                 { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }
         };
 
-        int[] pacManPosition = { 1, 1 };
-        int[] ghostPosition = { 5, 7 };
+        int[] pacManPosition = { PACMAN_INITIAL_ROW, PACMAN_INITIAL_COLUMN };
+        int[] ghostPosition = { GHOST_INITIAL_ROW, GHOST_INITIAL_COLUMN };
         boolean[] isPlaying = { true };
 
         int points = 0;
+        int[] remainingLives = { INITIAL_LIVES };
         do {
-            displayGameState(labyrinth, pacManPosition, ghostPosition, points);
-            points += playTurn(labyrinth, pacManPosition, ghostPosition, isPlaying, scanner);
+            displayGameState(labyrinth, pacManPosition, ghostPosition, points, remainingLives);
+            points += playTurn(labyrinth, pacManPosition, ghostPosition, isPlaying, scanner, remainingLives);
         } while (isPlaying[0]);
 
-        displayGameResult(labyrinth, pacManPosition, ghostPosition, points);
+        displayGameResult(labyrinth, pacManPosition, ghostPosition, points, remainingLives);
         scanner.close();
 
     }
@@ -53,7 +59,8 @@ class PacMan {
         for (int row = 0; row < labyrinth.length; row++) {
             for (int column = 0; column < labyrinth[row].length; column++) {
                 spriteToPrint = labyrinth[row][column];
-                if (isCharacterPosition(pacManPosition, row, column) && isCharacterPosition(ghostPosition, row, column)) {
+                if (isCharacterPosition(pacManPosition, row, column)
+                        && isCharacterPosition(ghostPosition, row, column)) {
                     System.out.print(COLLISION);
                 } else if (isCharacterPosition(ghostPosition, row, column)) {
                     System.out.print(GHOST);
@@ -155,37 +162,64 @@ class PacMan {
         return 0;
     }
 
-    static void displayGameState(int[][] labyrinth, int[] pacManPosition, int[] ghostPosition, int points) {
+    static void displayGameState(int[][] labyrinth, int[] pacManPosition, int[] ghostPosition, int points,
+            int[] remainingLives) {
         clearScreen();
-        System.out.println("SCORE: " + points);
+        System.out.println("SCORE: " + points + "                            " + "LIVES: " + remainingLives[0]);
         printMap(labyrinth, pacManPosition, ghostPosition);
     }
 
     static int playTurn(int[][] labyrinth, int[] pacManPosition, int[] ghostPosition, boolean[] isPlaying,
-            Scanner scanner) {
+            Scanner scanner, int[] remainingLives) {
         boolean didPacManMove = pacManMovement(pacManPosition, labyrinth, isPlaying, scanner);
         if (!didPacManMove) {
             return 0;
         }
         if (hasPacManCollided(pacManPosition, ghostPosition)) {
-            isPlaying[0] = false;
+            collisionLogic(pacManPosition, ghostPosition, remainingLives, isPlaying);
             return 0;
         }
         int points = eatPoint(pacManPosition, labyrinth);
         ghostMovement(ghostPosition, labyrinth);
         if (hasPacManCollided(pacManPosition, ghostPosition)) {
-            isPlaying[0] = false;
+            collisionLogic(pacManPosition, ghostPosition, remainingLives, isPlaying);
         }
         return points;
 
     }
 
-    static void displayGameResult(int[][] labyrinth, int[] pacManPosition, int[] ghostPosition, int points) {
-        displayGameState(labyrinth, pacManPosition, ghostPosition, points);
+    static void displayGameResult(int[][] labyrinth, int[] pacManPosition, int[] ghostPosition, int points,
+            int[] remainingLives) {
+        displayGameState(labyrinth, pacManPosition, ghostPosition, points, remainingLives);
         if (hasPacManCollided(pacManPosition, ghostPosition)) {
             System.out.println("GAME OVER");
         } else {
             System.out.println("GAME EXITED");
         }
     }
+
+    static void collisionLogic(int[] pacManPosition, int[] ghostPosition, int[] remainingLives, boolean[] isPlaying) {
+        remainingLives[0]--;
+        if (!hasPlayerDied(remainingLives)) {
+            resetCharacterPosition(pacManPosition, PACMAN_INITIAL_ROW, PACMAN_INITIAL_COLUMN);
+            resetCharacterPosition(ghostPosition, GHOST_INITIAL_ROW, GHOST_INITIAL_COLUMN);
+        } else {
+            isPlaying[0] = false;
+        }
+    }
+    static boolean hasPlayerDied(int[] remainingLives) {
+        if (remainingLives[0] == 0) {
+            return true;
+        }
+        return false;
+    }
+
+    static void resetCharacterPosition(int[] characterPosition, int initialRow, int initialColumn) {
+        characterPosition[0] = initialRow;
+        characterPosition[1] = initialColumn;
+    }
+
+
+
+
 }
