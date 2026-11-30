@@ -42,6 +42,7 @@ class MidnightMaze {
         do {
             displayGameState(labyrinth, playerPosition, ghostPosition, points, remainingLives);
             points += playTurn(labyrinth, playerPosition, ghostPosition, isPlaying, scanner, remainingLives);
+            hasPlayerWon(labyrinth, isPlaying);
         } while (isPlaying[0]);
 
         displayGameResult(labyrinth, playerPosition, ghostPosition, points, remainingLives);
@@ -166,6 +167,7 @@ class MidnightMaze {
             int[] remainingLives) {
         clearScreen();
         System.out.println("SCORE: " + points + "                            " + "LIVES: " + remainingLives[0]);
+        System.out.println("REMAINING POINTS: " + countAvailableCoins(labyrinth));
         printMap(labyrinth, playerPosition, ghostPosition);
     }
 
@@ -191,8 +193,11 @@ class MidnightMaze {
     static void displayGameResult(int[][] labyrinth, int[] playerPosition, int[] ghostPosition, int points,
             int[] remainingLives) {
         displayGameState(labyrinth, playerPosition, ghostPosition, points, remainingLives);
+
         if (hasPlayerDied(remainingLives)) {
             System.out.println("GAME OVER");
+        } else if (countAvailableCoins(labyrinth) == 0) {
+            System.out.println("YOU WIN!");
         } else {
             System.out.println("GAME EXITED");
         }
@@ -217,4 +222,22 @@ class MidnightMaze {
         characterPosition[COLUMN] = initialColumn;
     }
 
+    static int countAvailableCoins(int[][] labyrinth) {
+        int availableCoins = 0;
+        for (int row = 0; row < labyrinth.length; row++) {
+            for (int column = 0; column < labyrinth[row].length; column++) {
+
+                if (labyrinth[row][column] == 2) {
+                    availableCoins++;
+                }
+            }
+        }
+        return availableCoins;
+    }
+
+    static void hasPlayerWon(int[][] labyrinth, boolean[] isPlaying) {
+        if (countAvailableCoins(labyrinth)==0) {
+            isPlaying[0] = false;
+        }
+    }
 }
